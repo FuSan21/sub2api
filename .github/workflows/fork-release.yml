@@ -179,6 +179,11 @@ jobs:
           key: buildkit-cache-mounts-${{ needs.sync.outputs.sha }}
           restore-keys: buildkit-cache-mounts-
 
+      # Go writes its module cache read-only, so after injecting, buildkit-cache-dance can't
+      # delete its copy ("EACCES ... rmdir" notice) and the files just take up runner disk.
+      - name: Make restored cache mounts writable
+        run: if [ -d buildkit-cache-mounts ]; then sudo chmod -R u+w buildkit-cache-mounts || true; fi
+
       - name: Inject cache mounts into BuildKit
         uses: reproducible-containers/buildkit-cache-dance@v3
         with:
