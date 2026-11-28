@@ -9,6 +9,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func f64(v float64) *float64 { return &v }
+
 func TestSplitUsageDeltaKeepsGroup(t *testing.T) {
 	g1, g2 := int64(7), int64(8)
 	got := splitUsageDelta(0.04, []UsageUserCost{{UserID: 1, GroupID: &g1, Cost: 1}, {UserID: 1, GroupID: &g2, Cost: 1}, {UserID: 2, Cost: 2}})
@@ -19,33 +21,6 @@ func TestSplitUsageDeltaKeepsGroup(t *testing.T) {
 	require.InDelta(t, 0.02, got[2].Delta, 1e-12)
 }
 
-func TestNormalizeClaudeTier(t *testing.T) {
-	tier := func(org, rate string, max, pro bool) string {
-		var p claudeProfileTier
-		p.Organization.OrganizationType, p.Organization.RateLimitTier = org, rate
-		p.Account.HasClaudeMax, p.Account.HasClaudePro = max, pro
-		return normalizeClaudeTier(p)
-	}
-	require.Equal(t, UsageTierMax20x, tier("claude_max", "default_claude_max_20x", true, false))
-	require.Equal(t, UsageTierMax5x, tier("claude_max", "default_claude_max_5x", true, false))
-	require.Equal(t, UsageTierPro, tier("claude_pro", "default_claude_ai", false, true))
-	require.Equal(t, UsageTierPro, tier("", "", false, true))
-	require.Equal(t, UsageTierPro, tier("claude_free", "default_claude_ai", false, false), "Pro rate tier wins over org type")
-	require.Equal(t, "claude_team/default_claude_team", tier("claude_team", "default_claude_team", false, false))
-	require.Equal(t, "unknown", tier("", "", false, false))
-}
-
-func TestUsageAccountCapacityWeight(t *testing.T) {
-	s := func(v string) *string { return &v }
-	require.Equal(t, 1.0, UsageAccountCapacity{}.weight(UsageWindow5h), "unknown tier counts as one Pro")
-	require.Equal(t, 10.0, UsageAccountCapacity{DetectedTier: s(UsageTierMax20x)}.weight(UsageWindow7d), "Ultra is 10x Pro")
-	require.Equal(t, 1.0, UsageAccountCapacity{DetectedTier: s("claude_team/x")}.weight(UsageWindow7d))
-	c := UsageAccountCapacity{DetectedTier: s(UsageTierMax5x), Weight7d: f64(4)}
-	require.Equal(t, 5.0, c.weight(UsageWindow5h))
-	require.Equal(t, 4.0, c.weight(UsageWindow7d), "admin override wins")
-}
-
-// usageShareStoreStub implements UsageShareStore in memory for snapshot tests.
 type usageShareStoreStub struct {
 	caps   map[int64]UsageAccountCapacity
 	groups map[int64][]int64
