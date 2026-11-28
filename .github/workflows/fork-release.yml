@@ -125,6 +125,19 @@ jobs:
           echo "version=${version#v}" >> "$GITHUB_OUTPUT"
           echo "build=${{ steps.plan.outputs.build }}" >> "$GITHUB_OUTPUT"
 
+      # A passing run means earlier failures are resolved: close their reports.
+      - name: Close failure reports
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for title in "fork-release failed" "Upstream merge conflict"; do
+            for n in $(gh issue list --state open --limit 50 --json number,title --jq ".[] | select(.title == \"$title\") | .number"); do
+              gh issue close "$n" --comment "Resolved: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID} passed."
+            done
+          done
+
       - name: Report failure
         if: failure()
         env:
@@ -202,6 +215,19 @@ jobs:
             ${{ env.IMAGE }}:sha-${{ needs.sync.outputs.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # A passing run means earlier failures are resolved: close their reports.
+      - name: Close failure reports
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for title in "fork-release image build failed"; do
+            for n in $(gh issue list --state open --limit 50 --json number,title --jq ".[] | select(.title == \"$title\") | .number"); do
+              gh issue close "$n" --comment "Resolved: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID} passed."
+            done
+          done
 
       - name: Report failure
         if: failure()
