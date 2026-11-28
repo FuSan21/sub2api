@@ -61,7 +61,7 @@
             <div class="space-y-1.5">
               <!-- Unlimited subscription badge -->
               <div
-                v-if="isUnlimited(subscription)"
+                v-if="isUnlimited(subscription) && !forkMyHideUnlimited(subscription.id)"
                 class="flex items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-50 to-teal-50 px-2.5 py-1.5 dark:from-emerald-900/20 dark:to-teal-900/20"
               >
                 <span class="text-lg text-emerald-600 dark:text-emerald-400">∞</span>
@@ -72,6 +72,7 @@
 
               <!-- Progress bars for limited subscriptions -->
               <template v-else>
+                <ForkSubscriptionQuotaMini :subscription="subscription" /><!-- [fork] Claude quota -->
                 <div v-if="subscription.group?.daily_limit_usd" class="flex items-center gap-2">
                   <span class="w-8 flex-shrink-0 text-[10px] text-gray-500">{{
                     t('subscriptionProgress.daily')
@@ -185,10 +186,14 @@ import { useSubscriptionStore } from '@/stores'
 import { FeatureFlags, isFeatureFlagEnabled } from '@/utils/featureFlags'
 import type { UserSubscription } from '@/types'
 import { getExpirationDateRelation } from '@/utils/subscriptionQuota'
+import ForkSubscriptionQuotaMini from './ForkSubscriptionQuotaMini.vue' // [fork]
+import { forkMyHideUnlimited, useForkMyUsageShare } from '@/composables/forkMyUsageShare' // [fork]
+import { forkQuotaApplies, forkQuotaSummary } from '@/utils/forkQuotaSummary' // [fork]
 
 const { t } = useI18n()
 
 const subscriptionStore = useSubscriptionStore()
+const forkUsageShare = useForkMyUsageShare() // [fork] Claude quota statuses
 
 const containerRef = ref<HTMLElement | null>(null)
 const tooltipOpen = ref(false)
@@ -219,6 +224,11 @@ function getMaxUsagePercentage(sub: UserSubscription): number {
   if (sub.group?.monthly_limit_usd) {
     percentages.push(((sub.monthly_usage_usd || 0) / sub.group.monthly_limit_usd) * 100)
   }
+  // [fork] include the Claude quota windows
+  const status = forkUsageShare.statuses.value.find(s => s.subscription_id === sub.id)
+  if (forkQuotaApplies(status)) {
+    for (const w of forkQuotaSummary(status, sub).windows) if (w.limit !== null) percentages.push(w.ratio * 100)
+  }
   return percentages.length > 0 ? Math.max(...percentages) : 0
 }
 
@@ -232,7 +242,7 @@ function isUnlimited(sub: UserSubscription): boolean {
 
 function getProgressDotClass(sub: UserSubscription): string {
   // Unlimited subscriptions get a special color
-  if (isUnlimited(sub)) {
+  if (isUnlimited(sub) && !forkMyHideUnlimited(sub.id)) {
     return 'bg-emerald-500'
   }
   const maxPercentage = getMaxUsagePercentage(sub)
@@ -285,6 +295,7 @@ function getDaysRemainingClass(expiresAt: string): string {
 
 function toggleTooltip() {
   tooltipOpen.value = !tooltipOpen.value
+  if (tooltipOpen.value) void forkUsageShare.ensureLoaded() // [fork] refresh (throttled to 30s)
 }
 
 function closeTooltip() {
@@ -302,6 +313,7 @@ onMounted(() => {
   // Trigger initial fetch if not already loaded
   // The actual data loading is handled by App.vue globally
   if (!subscriptionFeatureEnabled.value) return
+  void forkUsageShare.ensureLoaded() // [fork]
   subscriptionStore.fetchActiveSubscriptions().catch((error) => {
     console.error('Failed to load subscriptions in SubscriptionProgressMini:', error)
   })
