@@ -17,6 +17,12 @@ function isLocaleCode(value: string): value is LocaleCode {
 }
 
 function getDefaultLocale(): LocaleCode {
+  // [fork] The UI is English-only: ignore saved choices and the browser language.
+  return DEFAULT_LOCALE
+}
+
+// Upstream locale detection, kept for reference / easy merges. [fork] unused
+export function detectLocaleUpstream(): LocaleCode {
   const saved = localStorage.getItem(LOCALE_KEY)
   if (saved && isLocaleCode(saved)) {
     return saved
