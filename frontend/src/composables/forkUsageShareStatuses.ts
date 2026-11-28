@@ -5,6 +5,8 @@ import { getAllUsageShareStatuses, type UsageShareStatus } from '@/api/admin/for
 import { forkQuotaApplies } from '@/utils/forkQuotaSummary'
 
 const statuses = ref<UsageShareStatus[]>([])
+/** True once the first request finished (successfully or not). */
+const loaded = ref(false)
 let loadedAt = 0
 let inflight: Promise<void> | null = null
 
@@ -19,12 +21,20 @@ export function useForkUsageShareStatuses() {
       .finally(() => {
         loadedAt = Date.now()
         inflight = null
+        loaded.value = true
       })
     return inflight
   }
-  return { statuses, ensureLoaded }
+  return { statuses, loaded, ensureLoaded }
 }
 
 /** forkQuotaApplies by subscription id, reading the shared (reactive) status list. */
 export const forkSubscriptionHasQuota = (subscriptionId: number): boolean =>
   forkQuotaApplies(statuses.value.find(s => s.subscription_id === subscriptionId))
+
+/**
+ * Whether the upstream "Unlimited" badge must stay hidden: the Claude quota applies, or
+ * the statuses haven't arrived yet (otherwise the badge flashes before the quota loads).
+ * If the request fails, the badge shows again.
+ */
+export const forkHideUnlimited = (subscriptionId: number): boolean => !loaded.value || forkSubscriptionHasQuota(subscriptionId)

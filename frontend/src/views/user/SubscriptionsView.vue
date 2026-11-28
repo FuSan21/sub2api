@@ -227,7 +227,7 @@
                 !subscription.group?.daily_limit_usd &&
                 !subscription.group?.weekly_limit_usd &&
                 !subscription.group?.monthly_limit_usd &&
-                !forkMySubscriptionHasQuota(subscription.id)
+                !forkMyHideUnlimited(subscription.id)
               "
               class="flex items-center justify-center rounded-xl bg-gradient-to-r from-emerald-50 to-teal-50 py-6 dark:from-emerald-900/20 dark:to-teal-900/20"
             >
@@ -259,7 +259,7 @@ import subscriptionsAPI from '@/api/subscriptions'
 import type { UserSubscription } from '@/types'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import ForkUserSubscriptionQuota from '@/components/user/subscription/ForkUserSubscriptionQuota.vue' // [fork]
-import { forkMySubscriptionHasQuota } from '@/composables/forkMyUsageShare' // [fork]
+import { forkMyHideUnlimited, useForkMyUsageShare } from '@/composables/forkMyUsageShare' // [fork]
 import Icon from '@/components/icons/Icon.vue'
 import { formatDateTimeToMinute } from '@/utils/format'
 import { hasPeakRate, formatPeakRateWindow, serverTimezoneLabel } from '@/utils/peak-rate'
@@ -286,6 +286,7 @@ const router = useRouter()
 const appStore = useAppStore()
 
 const subscriptions = ref<UserSubscription[]>([])
+void useForkMyUsageShare().ensureLoaded() // [fork] fetch Claude quotas alongside the list
 const loading = ref(true)
 
 function subscriptionHasPeakRate(subscription: UserSubscription): boolean {

@@ -365,7 +365,7 @@
                   !row.group?.daily_limit_usd &&
                   !row.group?.weekly_limit_usd &&
                   !row.group?.monthly_limit_usd &&
-                  !forkSubscriptionHasQuota(row.id)
+                  !forkHideUnlimited(row.id)
                 "
                 class="flex items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-50 to-teal-50 px-3 py-2 dark:from-emerald-900/20 dark:to-teal-900/20"
               >
@@ -852,7 +852,7 @@ import type { SubscriptionBulkAction, SubscriptionBulkActionResult, BulkAssignSu
 import { useTableSelection } from '@/composables/useTableSelection'
 import BulkSubscriptionActionDialog from '@/components/admin/subscription/BulkSubscriptionActionDialog.vue'
 import ForkSubscriptionQuotaCell from '@/components/admin/subscription/ForkSubscriptionQuotaCell.vue' // [fork]
-import { forkSubscriptionHasQuota } from '@/composables/forkUsageShareStatuses' // [fork]
+import { forkHideUnlimited, useForkUsageShareStatuses } from '@/composables/forkUsageShareStatuses' // [fork]
 import type { Column } from '@/components/common/types'
 import { formatDateTimeToMinute } from '@/utils/format'
 import { getPersistedPageSize } from '@/composables/usePersistedPageSize'
@@ -1012,6 +1012,7 @@ const statusOptions = computed(() => [
 ])
 
 const subscriptions = ref<UserSubscription[]>([])
+void useForkUsageShareStatuses().ensureLoaded() // [fork] fetch Claude quotas alongside the list
 const groups = ref<Group[]>([])
 const loading = ref(false)
 let abortController: AbortController | null = null
