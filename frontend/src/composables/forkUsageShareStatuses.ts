@@ -2,6 +2,7 @@
 // used by the admin Users and Subscriptions table cells (refreshed at most every 30s).
 import { ref } from 'vue'
 import { getAllUsageShareStatuses, type UsageShareStatus } from '@/api/admin/forkUsageShare'
+import { forkQuotaApplies } from '@/utils/forkQuotaSummary'
 
 const statuses = ref<UsageShareStatus[]>([])
 let loadedAt = 0
@@ -23,3 +24,7 @@ export function useForkUsageShareStatuses() {
   }
   return { statuses, ensureLoaded }
 }
+
+/** forkQuotaApplies by subscription id, reading the shared (reactive) status list. */
+export const forkSubscriptionHasQuota = (subscriptionId: number): boolean =>
+  forkQuotaApplies(statuses.value.find(s => s.subscription_id === subscriptionId))

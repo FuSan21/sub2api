@@ -247,6 +247,7 @@
 
           <template #cell-usage="{ row }">
             <div class="min-w-[280px] space-y-2">
+              <ForkSubscriptionQuotaCell :subscription="row" /><!-- [fork] Claude quota -->
               <!-- Daily Usage -->
               <div v-if="row.group?.daily_limit_usd" class="usage-row">
                 <div class="flex items-center gap-2">
@@ -358,12 +359,13 @@
                 </div>
               </div>
 
-              <!-- No Limits - Unlimited badge -->
+              <!-- No Limits - Unlimited badge --><!-- [fork] also requires no Claude quota -->
               <div
                 v-if="
                   !row.group?.daily_limit_usd &&
                   !row.group?.weekly_limit_usd &&
-                  !row.group?.monthly_limit_usd
+                  !row.group?.monthly_limit_usd &&
+                  !forkSubscriptionHasQuota(row.id)
                 "
                 class="flex items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-50 to-teal-50 px-3 py-2 dark:from-emerald-900/20 dark:to-teal-900/20"
               >
@@ -373,11 +375,6 @@
                 </span>
               </div>
             </div>
-          </template>
-
-          <!-- [fork] usage share -->
-          <template #cell-fork_usage_quota="{ row }">
-            <ForkSubscriptionQuotaCell :subscription-id="row.id" />
           </template>
 
           <template #cell-expires_at="{ value }">
@@ -855,6 +852,7 @@ import type { SubscriptionBulkAction, SubscriptionBulkActionResult, BulkAssignSu
 import { useTableSelection } from '@/composables/useTableSelection'
 import BulkSubscriptionActionDialog from '@/components/admin/subscription/BulkSubscriptionActionDialog.vue'
 import ForkSubscriptionQuotaCell from '@/components/admin/subscription/ForkSubscriptionQuotaCell.vue' // [fork]
+import { forkSubscriptionHasQuota } from '@/composables/forkUsageShareStatuses' // [fork]
 import type { Column } from '@/components/common/types'
 import { formatDateTimeToMinute } from '@/utils/format'
 import { getPersistedPageSize } from '@/composables/usePersistedPageSize'
@@ -937,7 +935,6 @@ const allColumns = computed<Column[]>(() => [
   },
   { key: 'group', label: t('admin.subscriptions.columns.group'), sortable: false },
   { key: 'usage', label: t('admin.subscriptions.columns.usage'), sortable: false },
-  { key: 'fork_usage_quota', label: 'Claude quota (x Pro)', sortable: false }, // [fork]
   { key: 'expires_at', label: t('admin.subscriptions.columns.expires'), sortable: true },
   { key: 'status', label: t('admin.subscriptions.columns.status'), sortable: true },
   { key: 'actions', label: t('admin.subscriptions.columns.actions'), sortable: false }

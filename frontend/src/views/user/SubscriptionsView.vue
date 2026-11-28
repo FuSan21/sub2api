@@ -100,6 +100,8 @@
               }}</span>
             </div>
 
+            <ForkUserSubscriptionQuota :subscription="subscription" /><!-- [fork] Claude quota -->
+
             <!-- Daily Usage -->
             <div v-if="subscription.group?.daily_limit_usd" class="space-y-2">
               <div class="flex items-center justify-between">
@@ -219,12 +221,13 @@
               </p>
             </div>
 
-            <!-- No limits configured - Unlimited badge -->
+            <!-- No limits configured - Unlimited badge --><!-- [fork] also requires no Claude quota -->
             <div
               v-if="
                 !subscription.group?.daily_limit_usd &&
                 !subscription.group?.weekly_limit_usd &&
-                !subscription.group?.monthly_limit_usd
+                !subscription.group?.monthly_limit_usd &&
+                !forkMySubscriptionHasQuota(subscription.id)
               "
               class="flex items-center justify-center rounded-xl bg-gradient-to-r from-emerald-50 to-teal-50 py-6 dark:from-emerald-900/20 dark:to-teal-900/20"
             >
@@ -255,6 +258,8 @@ import { useAppStore } from '@/stores/app'
 import subscriptionsAPI from '@/api/subscriptions'
 import type { UserSubscription } from '@/types'
 import AppLayout from '@/components/layout/AppLayout.vue'
+import ForkUserSubscriptionQuota from '@/components/user/subscription/ForkUserSubscriptionQuota.vue' // [fork]
+import { forkMySubscriptionHasQuota } from '@/composables/forkMyUsageShare' // [fork]
 import Icon from '@/components/icons/Icon.vue'
 import { formatDateTimeToMinute } from '@/utils/format'
 import { hasPeakRate, formatPeakRateWindow, serverTimezoneLabel } from '@/utils/peak-rate'
