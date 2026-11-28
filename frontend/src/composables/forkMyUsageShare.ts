@@ -38,3 +38,14 @@ export const forkMySubscriptionHasQuota = (subscriptionId: number): boolean =>
  * If the request fails, the badge shows again.
  */
 export const forkMyHideUnlimited = (subscriptionId: number): boolean => !loaded.value || forkMySubscriptionHasQuota(subscriptionId)
+
+/** "1x / 5h · 1x / week" for one of the user's subscriptions, or '' when no Claude quota applies. */
+export const forkMySubscriptionQuotaLabel = (subscriptionId: number): string => {
+  const s = statuses.value.find(x => x.subscription_id === subscriptionId)
+  if (!forkQuotaApplies(s) || (s.quota_5h_x == null && s.quota_7d_x == null)) return ''
+  const fmt = (v: number) => `${Number(v.toFixed(2))}x`
+  const parts: string[] = []
+  if (s.quota_5h_x != null) parts.push(`${fmt(s.quota_5h_x)} / 5h`)
+  if (s.quota_7d_x != null) parts.push(`${fmt(s.quota_7d_x)} / week`)
+  return parts.join(' · ')
+}
