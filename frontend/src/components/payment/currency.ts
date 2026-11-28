@@ -19,6 +19,7 @@ const PAYMENT_CURRENCY_SYMBOLS: Record<string, string> = {
   THB: '฿',
   PHP: '₱',
   INR: '₹',
+  BDT: '৳', // [fork]
 }
 
 export function normalizePaymentCurrency(currency?: string | null): string {

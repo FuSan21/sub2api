@@ -59,7 +59,7 @@
               ></div>
               <AmountInput
                 v-model="amount"
-                :amounts="[10, 20, 50, 100, 200, 500, 1000, 2000, 5000]"
+                :amounts="forkTopupPresets(selectedCurrency)"
                 :min="globalMinAmount"
                 :max="globalMaxAmount"
                 :bonus-tiers="rechargeBonusTiers"
@@ -279,6 +279,7 @@
 </template>
 
 <script setup lang="ts">
+import { forkTopupPresets } from '@/components/payment/forkTopupPresets' // [fork]
 import { ref, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { marked } from 'marked'
