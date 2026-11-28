@@ -848,6 +848,9 @@ export default {
         providerWxpay: 'WeChat Pay (Direct)',
         providerStripe: 'Stripe',
         providerAirwallex: 'Airwallex',
+        providerBanglaqr: 'Bangla QR', // [fork]
+        field_qrPayload: 'Bangla QR text',
+        field_qrPayloadHint: 'Paste the text inside your Bangla QR (scan it with any QR reader app). Merchant or personal QR from bKash, a bank or another wallet; each order adds its own amount and order number.',
         typeDisabled: 'type disabled',
         enableTypesFirst: 'Enable at least one payment type above first',
         easypayRedirect: 'Redirect',

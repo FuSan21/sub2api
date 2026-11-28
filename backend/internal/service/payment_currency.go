@@ -14,6 +14,8 @@ func paymentProviderConfigCurrency(providerKey string, cfg map[string]string) st
 		if err == nil {
 			return currency
 		}
+	case payment.TypeBanglaQR: // [fork] Bangla QR only carries BDT
+		return payment.BanglaQRCurrency
 	}
 	return payment.DefaultPaymentCurrency
 }

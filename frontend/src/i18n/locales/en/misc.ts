@@ -311,6 +311,7 @@ export default {
       wxpay: 'WeChat Pay',
       stripe: 'Stripe',
       airwallex: 'Airwallex',
+      banglaqr: 'Bangla QR', // [fork]
       card: 'Card',
       link: 'Link',
       alipay_direct: 'Alipay (Direct)',

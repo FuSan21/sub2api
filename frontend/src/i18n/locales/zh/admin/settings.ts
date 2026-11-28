@@ -843,6 +843,9 @@ export default {
         providerWxpay: '微信官方',
         providerStripe: 'Stripe',
         providerAirwallex: 'Airwallex',
+        providerBanglaqr: 'Bangla QR', // [fork]
+        field_qrPayload: 'Bangla QR 文本',
+        field_qrPayloadHint: '粘贴 Bangla QR 内的文本（可用任意扫码应用读取）。支持 bKash、银行或其他钱包的商户或个人收款码；每笔订单会自动写入金额和订单号。',
         typeDisabled: '类型已禁用',
         enableTypesFirst: '请先在上方启用至少一种服务商',
         easypayRedirect: '跳转',

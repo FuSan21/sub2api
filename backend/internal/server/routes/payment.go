@@ -57,6 +57,9 @@ func RegisterPaymentRoutes(
 			orders.POST("/:id/cancel", paymentHandler.CancelOrder)
 			orders.POST("/:id/refund-request", paymentHandler.RequestRefund)
 			orders.GET("/refund-eligible-providers", paymentHandler.GetRefundEligibleProviders)
+			// [fork] Bangla QR: payer submits their transaction ID
+			orders.GET("/:id/banglaqr", paymentHandler.GetBanglaQRClaim)
+			orders.POST("/:id/banglaqr", paymentHandler.SubmitBanglaQRClaim)
 		}
 	}
 
@@ -111,6 +114,14 @@ func RegisterPaymentRoutes(
 			adminOrders.POST("/:id/retry", adminPaymentHandler.RetryFulfillment)
 			adminOrders.POST("/:id/refund", adminPaymentHandler.ProcessRefund)
 			adminOrders.POST("/:id/refund/query", adminPaymentHandler.QueryAndFinalizeRefund)
+		}
+
+		// [fork] Bangla QR: review submitted transaction IDs
+		banglaQR := adminGroup.Group("/banglaqr/orders")
+		{
+			banglaQR.GET("", adminPaymentHandler.ListBanglaQROrders)
+			banglaQR.POST("/:id/confirm", adminPaymentHandler.ConfirmBanglaQROrder)
+			banglaQR.POST("/:id/reject", adminPaymentHandler.RejectBanglaQROrder)
 		}
 
 		// Subscription Plans

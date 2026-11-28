@@ -316,6 +316,9 @@ func buildPaymentOrderProviderSnapshot(sel *payment.InstanceSelection, req Creat
 		}
 		snapshot["currency"] = paymentProviderConfigCurrency(providerKey, sel.Config)
 	}
+	if providerKey == payment.TypeBanglaQR { // [fork]
+		snapshot["currency"] = payment.BanglaQRCurrency
+	}
 
 	if len(snapshot) == 1 {
 		return nil

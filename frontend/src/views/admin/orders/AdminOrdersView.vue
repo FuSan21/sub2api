@@ -18,6 +18,8 @@
         </div>
       </div>
 
+      <ForkBanglaQRReview @changed="loadOrders" /><!-- [fork] -->
+
       <!-- Table -->
       <OrderTable :orders="orders" :loading="ordersLoading" show-user>
         <template #actions="{ row }">
@@ -131,6 +133,7 @@ import Icon from '@/components/icons/Icon.vue'
 import AdminRefundDialog from '@/components/admin/payment/AdminRefundDialog.vue'
 import OrderStatusBadge from '@/components/payment/OrderStatusBadge.vue'
 import OrderTable from '@/components/payment/OrderTable.vue'
+import ForkBanglaQRReview from '@/components/admin/payment/ForkBanglaQRReview.vue' // [fork]
 import { currencySymbol } from '@/components/payment/currency'
 
 interface AuditLog {

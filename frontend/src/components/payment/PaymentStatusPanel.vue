@@ -178,7 +178,7 @@
           <div :class="['relative rounded-lg border-2 p-4', qrBorderClass]">
             <canvas ref="qrCanvas" class="mx-auto"></canvas>
             <!-- Brand logo overlay -->
-            <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div v-if="paymentType !== 'banglaqr'" class="pointer-events-none absolute inset-0 flex items-center justify-center"><!-- [fork] keep dense Bangla QR scannable -->
               <span :class="['rounded-full p-2 shadow ring-2 ring-white', qrLogoBgClass]">
                 <img :src="qrLogoIcon" alt="" class="h-5 w-5 brightness-0 invert" />
               </span>
@@ -190,6 +190,7 @@
           </button>
         </div>
       </div>
+      <ForkBanglaQRClaim v-if="paymentType === 'banglaqr'" :order-id="orderId" :pay-amount="payAmount || amount || 0" :currency="currency" :out-trade-no="outTradeNo" /><!-- [fork] -->
       <div class="card p-4 text-center">
         <p class="text-sm text-gray-500 dark:text-gray-400">{{ t('payment.qr.expiresIn') }}</p>
         <p class="mt-1 text-2xl font-bold tabular-nums text-gray-900 dark:text-white">{{ countdownDisplay }}</p>
@@ -234,6 +235,7 @@ import { currencySymbol, formatPaymentAmount, normalizePaymentCurrency } from '@
 import type { PaymentOrder } from '@/types/payment'
 import Icon from '@/components/icons/Icon.vue'
 import QRCode from 'qrcode'
+import ForkBanglaQRClaim from '@/components/payment/ForkBanglaQRClaim.vue' // [fork]
 import alipayIcon from '@/assets/icons/alipay.svg'
 import wxpayIcon from '@/assets/icons/wxpay.svg'
 import paymentIcon from '@/assets/icons/payment.svg'
@@ -322,6 +324,7 @@ const qrLogoIcon = computed(() => {
 const scanTitle = computed(() => {
   if (isAlipay.value) return t('payment.qr.scanAlipay')
   if (isWxpay.value) return t('payment.qr.scanWxpay')
+  if (props.paymentType === 'banglaqr') return 'Scan with your bKash, Nagad or bank app' // [fork]
   return t('payment.qr.scanToPay')
 })
 
