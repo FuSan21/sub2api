@@ -45,7 +45,12 @@
 
       <!-- Group quota info (compact) -->
       <div class="mb-3 grid grid-cols-2 gap-x-3 gap-y-1 rounded-lg bg-gray-50 px-3 py-2 text-xs dark:bg-dark-700/50">
-        <div class="flex items-center justify-between">
+        <!-- [fork] Claude quota the plan grants -->
+        <div v-if="forkQuota" class="col-span-2 flex items-center justify-between gap-2">
+          <span class="text-gray-400 dark:text-dark-500" title="1x = the full 5-hour or weekly limit of one Claude Pro plan">Claude quota</span>
+          <span class="text-right font-medium text-gray-700 dark:text-gray-300">{{ forkQuota }}</span>
+        </div>
+        <div v-if="!forkQuota || (plan.rate_multiplier ?? 1) !== 1" class="flex items-center justify-between"><!-- [fork] hide the default ×1 next to a Claude quota -->
           <span class="text-gray-400 dark:text-dark-500">{{ t('payment.planCard.rate') }}</span>
           <span class="font-medium text-gray-700 dark:text-gray-300">{{ rateDisplay }}</span>
         </div>
@@ -65,7 +70,7 @@
           <span class="text-gray-400 dark:text-dark-500">{{ t('payment.planCard.monthlyLimit') }}</span>
           <span class="font-medium text-gray-700 dark:text-gray-300">${{ plan.monthly_limit_usd }}</span>
         </div>
-        <div v-if="plan.daily_limit_usd == null && plan.weekly_limit_usd == null && plan.monthly_limit_usd == null" class="flex items-center justify-between">
+        <div v-if="plan.daily_limit_usd == null && plan.weekly_limit_usd == null && plan.monthly_limit_usd == null && !forkQuota" class="flex items-center justify-between"><!-- [fork] not "Unlimited" when a Claude quota applies -->
           <span class="text-gray-400 dark:text-dark-500">{{ t('payment.planCard.quota') }}</span>
           <span class="font-medium text-gray-700 dark:text-gray-300">{{ t('payment.planCard.unlimited') }}</span>
         </div>
@@ -105,6 +110,7 @@
 </template>
 
 <script setup lang="ts">
+import { useForkPlanQuota } from '@/composables/forkPlanQuotas' // [fork]
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { SubscriptionPlan } from '@/types/payment'
@@ -148,6 +154,9 @@ const discountText = computed(() => {
   const pct = Math.round((1 - props.plan.price / props.plan.original_price) * 100)
   return pct > 0 ? `-${pct}%` : ''
 })
+
+const { quotaLabel } = useForkPlanQuota() // [fork]
+const forkQuota = computed(() => quotaLabel(props.plan.id)) // [fork]
 
 const rateDisplay = computed(() => {
   const rate = props.plan.rate_multiplier ?? 1

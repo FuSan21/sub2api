@@ -147,6 +147,10 @@ func forkAdminSetAccountWeights(c *gin.Context) {
 }
 
 // GET /api/v1/admin/usage-share/plans — {plan_id: {quota_5h_x, quota_7d_x}}
+// ForkUserPlanQuotas returns every plan's Claude quota (what buying it grants), for
+// the plan cards at checkout. GET /api/v1/user/plan-quotas
+func ForkUserPlanQuotas(c *gin.Context) { forkAdminListPlanQuotas(c) }
+
 func forkAdminListPlanQuotas(c *gin.Context) {
 	quotas, err := service.ForkListPlanQuotas(c.Request.Context())
 	if err != nil {
