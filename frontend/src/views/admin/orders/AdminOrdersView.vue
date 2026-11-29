@@ -210,6 +210,7 @@ const paymentTypeFilterOptions = computed(() => [
   { value: 'wxpay', label: t('payment.methods.wxpay') },
   { value: 'stripe', label: t('payment.methods.stripe') },
   { value: 'airwallex', label: t('payment.methods.airwallex') },
+  { value: 'banglaqr', label: t('payment.methods.banglaqr') }, // [fork]
 ])
 
 const orderTypeFilterOptions = computed(() => [
