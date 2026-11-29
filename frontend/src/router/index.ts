@@ -11,6 +11,7 @@ import { useAdminComplianceStore } from '@/stores/adminCompliance'
 import { useNavigationLoadingState } from '@/composables/useNavigationLoading'
 import { useRoutePrefetch } from '@/composables/useRoutePrefetch'
 import { getSetupStatus } from '@/api/setup'
+import { isTotp2FARequired } from '@/api/auth'
 import { resolveCompletedSetupRedirectPath } from './setupRedirect'
 import { resolveRouteDocumentTitle } from './title'
 
@@ -802,6 +803,13 @@ function isBackendModePublicRouteAllowed(path: string, hasPendingAuthSession: bo
   return false
 }
 
+// [fork] Pages that send a Cloudflare Access sign-in on to the dashboard, and
+// pages that must not trigger one (OAuth callbacks, setup).
+const CF_ACCESS_LANDING_PATHS = new Set(['/', '/home', '/login', '/register'])
+function isCloudflareAccessExcludedPath(path: string): boolean {
+  return path === '/setup' || path.startsWith('/auth/')
+}
+
 router.beforeEach(async (to, _from, next) => {
   // 开始导航加载状态
   navigationLoading.startNavigation()
@@ -812,6 +820,21 @@ router.beforeEach(async (to, _from, next) => {
   if (!authInitialized) {
     authStore.checkAuth()
     authInitialized = true
+
+    // [fork] Cloudflare Access: sign in silently on the first page load.
+    if (!authStore.isAuthenticated && !isCloudflareAccessExcludedPath(to.path)) {
+      const cfResponse = await authStore.loginWithCloudflareAccess()
+      if (cfResponse && isTotp2FARequired(cfResponse)) {
+        if (to.path !== '/login') {
+          next({ path: '/login', query: { redirect: to.fullPath } })
+          return
+        }
+      } else if (cfResponse && authStore.isAuthenticated && CF_ACCESS_LANDING_PATHS.has(to.path)) {
+        const redirect = typeof to.query.redirect === 'string' ? to.query.redirect : ''
+        next(redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : authStore.isAdmin ? '/admin/dashboard' : '/dashboard')
+        return
+      }
+    }
   }
 
   // Set page title

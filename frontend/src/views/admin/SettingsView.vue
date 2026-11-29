@@ -3782,7 +3782,7 @@
               </div>
             </div>
           </div>
-          <ForkCloudflareAccessSettings />
+          <ForkCloudflareAccessSettings ref="cloudflareAccessSettingsRef" />
         </div>
         <!-- /Tab: Security — Registration, Turnstile, LinuxDo, OIDC -->
 
@@ -9040,6 +9040,7 @@ const { t, locale } = useI18n();
 const appStore = useAppStore();
 // 关闭 step-up 开关是敏感操作：后端返回 STEP_UP_REQUIRED 时弹 TOTP 码重试
 const settingsStepUp = useStepUp();
+const cloudflareAccessSettingsRef = ref<InstanceType<typeof ForkCloudflareAccessSettings> | null>(null); // [fork]
 const adminSettingsStore = useAdminSettingsStore();
 const isZhLocale = computed(() => locale.value.startsWith("zh"));
 
@@ -11891,10 +11892,11 @@ async function saveSettings() {
     }
     // Save web search emulation config separately (errors handled internally)
     const wsOk = await saveWebSearchConfig();
+    const cfOk = (await cloudflareAccessSettingsRef.value?.save(settingsStepUp)) ?? true; // [fork]
     // Refresh cached settings so sidebar/header update immediately
     await appStore.fetchPublicSettings(true);
     await adminSettingsStore.fetch(true);
-    if (wsOk) {
+    if (wsOk && cfOk) {
       appStore.showSuccess(t("admin.settings.settingsSaved"));
     }
   } catch (error: unknown) {

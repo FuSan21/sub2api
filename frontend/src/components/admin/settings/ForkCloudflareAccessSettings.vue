@@ -61,21 +61,14 @@
         <Toggle v-model="form.auto_register" :disabled="!loaded" />
       </div>
 
-      <div class="flex justify-end">
-        <button type="button" class="btn btn-primary" :disabled="!loaded || saving" @click="save">
-          {{ saving ? 'Saving…' : 'Save' }}
-        </button>
-      </div>
     </div>
-    <TotpStepUpDialog :controller="stepUp" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
 import Toggle from '@/components/common/Toggle.vue'
-import TotpStepUpDialog from '@/components/auth/TotpStepUpDialog.vue'
-import { useStepUp, isStepUpCancelled } from '@/composables/useStepUp'
+import { isStepUpCancelled, type StepUpController } from '@/composables/useStepUp'
 import { useAppStore } from '@/stores'
 import { extractApiErrorMessage } from '@/utils/apiError'
 import {
@@ -85,7 +78,6 @@ import {
 } from '@/api/forkCloudflareAccess'
 
 const appStore = useAppStore()
-const stepUp = useStepUp()
 
 const form = reactive<CloudflareAccessSettings>({
   enabled: false,
@@ -94,12 +86,17 @@ const form = reactive<CloudflareAccessSettings>({
   auto_register: false
 })
 const loaded = ref(false)
-const saving = ref(false)
 const loadError = ref('')
+let savedSnapshot = ''
+
+function snapshot(): string {
+  return JSON.stringify({ ...form })
+}
 
 async function load(): Promise<void> {
   try {
     Object.assign(form, await getCloudflareAccessSettings())
+    savedSnapshot = snapshot()
     loaded.value = true
     loadError.value = ''
   } catch (err) {
@@ -107,20 +104,28 @@ async function load(): Promise<void> {
   }
 }
 
-async function save(): Promise<void> {
-  saving.value = true
+/**
+ * Saved by the page's main "Save Settings" button. Only sends a request when
+ * the fields changed. Returns false when saving failed (an error toast is shown).
+ */
+async function save(stepUp: StepUpController): Promise<boolean> {
+  if (!loaded.value || snapshot() === savedSnapshot) {
+    return true
+  }
   try {
     const updated = await stepUp.run(() => updateCloudflareAccessSettings({ ...form }))
     Object.assign(form, updated)
-    appStore.showSuccess('Cloudflare Access settings saved')
+    savedSnapshot = snapshot()
+    return true
   } catch (err) {
     if (!isStepUpCancelled(err)) {
       appStore.showError(extractApiErrorMessage(err, 'Failed to save Cloudflare Access settings'))
     }
-  } finally {
-    saving.value = false
+    return false
   }
 }
+
+defineExpose({ save })
 
 onMounted(load)
 </script>
