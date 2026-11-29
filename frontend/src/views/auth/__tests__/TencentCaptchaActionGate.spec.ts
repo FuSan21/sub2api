@@ -31,7 +31,8 @@ vi.mock('vue-i18n', async () => {
 vi.mock('@/stores', () => ({
   useAuthStore: () => ({
     login: (...args: unknown[]) => loginMock(...args),
-    loginWithPasskey: (...args: unknown[]) => loginWithPasskeyMock(...args)
+    loginWithPasskey: (...args: unknown[]) => loginWithPasskeyMock(...args),
+    loginWithCloudflareAccess: vi.fn().mockResolvedValue(null)
   }),
   useAppStore: () => ({
     showError: vi.fn(),

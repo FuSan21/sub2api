@@ -52,7 +52,8 @@ vi.mock('@/stores', () => ({
   useAuthStore: () => ({
     login: vi.fn(),
     loginWithPasskey: vi.fn(),
-    login2FA: vi.fn()
+    login2FA: vi.fn(),
+    loginWithCloudflareAccess: vi.fn().mockResolvedValue(null)
   }),
   useAppStore: () => ({
     showError: vi.fn(),

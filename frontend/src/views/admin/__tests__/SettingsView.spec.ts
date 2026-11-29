@@ -130,6 +130,11 @@ vi.mock("@/stores", () => ({
   }),
 }));
 
+vi.mock("@/api/forkCloudflareAccess", () => ({
+  getCloudflareAccessSettings: vi.fn().mockResolvedValue({ enabled: false, team_domain: "", audience: "", auto_register: false }),
+  updateCloudflareAccessSettings: vi.fn(),
+}));
+
 vi.mock("@/stores/adminSettings", () => ({
   useAdminSettingsStore: () => ({
     fetch: adminSettingsFetch,

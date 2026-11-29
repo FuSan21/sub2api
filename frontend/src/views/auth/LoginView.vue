@@ -371,7 +371,31 @@ watch(validationToastMessage, (value, previousValue) => {
 
 // ==================== Lifecycle ====================
 
+// Sign in silently when Cloudflare Access already authenticated this browser.
+// Returns true when the page navigated away; the 2FA prompt keeps the form loaded.
+async function tryCloudflareAccessLogin(): Promise<boolean> {
+  const response = await authStore.loginWithCloudflareAccess()
+  if (!response) {
+    return false
+  }
+  if (isTotp2FARequired(response)) {
+    const totpResponse = response as TotpLoginResponse
+    totpTempToken.value = totpResponse.temp_token || ''
+    totpUserEmailMasked.value = totpResponse.user_email_masked || ''
+    show2FAModal.value = true
+    return false
+  }
+  clearAllAffiliateReferralCodes()
+  const redirectTo = (router.currentRoute.value.query.redirect as string) || '/dashboard'
+  await router.push(redirectTo)
+  return true
+}
+
 onMounted(async () => {
+  if (await tryCloudflareAccessLogin()) {
+    return
+  }
+
   const expiredFlag = sessionStorage.getItem('auth_expired')
   if (expiredFlag) {
     sessionStorage.removeItem('auth_expired')

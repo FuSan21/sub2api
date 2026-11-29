@@ -6,6 +6,10 @@
 import { defineStore } from 'pinia'
 import { ref, computed, readonly } from 'vue'
 import { authAPI, isTotp2FARequired, passkeyAPI, type LoginResponse } from '@/api'
+import {
+  isCloudflareAccessUnavailable,
+  loginWithCloudflareAccess as loginWithCloudflareAccessAPI
+} from '@/api/forkCloudflareAccess'
 import type {
   User,
   LoginRequest,
@@ -19,6 +23,7 @@ const AUTH_USER_KEY = 'auth_user'
 const REFRESH_TOKEN_KEY = 'refresh_token'
 const TOKEN_EXPIRES_AT_KEY = 'token_expires_at' // 存储过期时间戳而非有效期
 const PENDING_AUTH_SESSION_KEY = 'pending_auth_session'
+const CF_ACCESS_SKIP_KEY = 'cf_access_skip' // set on logout so Cloudflare Access does not re-login this tab
 const AUTO_REFRESH_INTERVAL = 60 * 1000 // 60 seconds for user data refresh
 const TOKEN_REFRESH_BUFFER = 120 * 1000 // 120 seconds before expiry to refresh token
 
@@ -281,6 +286,28 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  /**
+   * Try to sign in with the Cloudflare Access identity. Returns null when it
+   * does not apply (or was suppressed by an explicit logout in this tab).
+   */
+  async function loginWithCloudflareAccess(): Promise<LoginResponse | null> {
+    if (sessionStorage.getItem(CF_ACCESS_SKIP_KEY)) {
+      return null
+    }
+    try {
+      const response = await loginWithCloudflareAccessAPI()
+      if (isCloudflareAccessUnavailable(response)) {
+        return null
+      }
+      if (!isTotp2FARequired(response)) {
+        setAuthFromResponse(response)
+      }
+      return response
+    } catch {
+      return null
+    }
+  }
+
   async function loginWithPasskey(proof?: ActionCaptchaRequestProof): Promise<User> {
     try {
       const response = await passkeyAPI.login(proof)
@@ -423,6 +450,8 @@ export const useAuthStore = defineStore('auth', () => {
     } finally {
       // Always clear local state (tokens, user data, refresh timers)
       clearAuth()
+      // Don't let Cloudflare Access sign this tab straight back in.
+      sessionStorage.setItem(CF_ACCESS_SKIP_KEY, '1')
     }
   }
 
@@ -505,6 +534,7 @@ export const useAuthStore = defineStore('auth', () => {
     login,
     loginWithPasskey,
     login2FA,
+    loginWithCloudflareAccess,
     register,
     setToken,
     logout,

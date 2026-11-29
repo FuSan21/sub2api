@@ -18,7 +18,7 @@ vi.mock('vue-i18n', () => ({
   useI18n: () => ({ t: (key: string) => key, locale: { value: 'en' } })
 }))
 vi.mock('@/stores', () => ({
-  useAuthStore: () => ({ login, loginWithPasskey: vi.fn(), login2FA: vi.fn(), setToken: vi.fn() }),
+  useAuthStore: () => ({ login, loginWithPasskey: vi.fn(), login2FA: vi.fn(), setToken: vi.fn(), loginWithCloudflareAccess: vi.fn().mockResolvedValue(null) }),
   useAppStore: () => ({ showError: vi.fn(), showSuccess: vi.fn(), showWarning: vi.fn(), cachedPublicSettings: {}, publicSettingsLoaded: true })
 }))
 vi.mock('@/api/client', () => ({ apiClient: { post: vi.fn() } }))
