@@ -22,6 +22,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Wei-Shaw/sub2api/internal/config"
 	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
 )
 
@@ -121,10 +122,11 @@ func (s *SchedulerSnapshotService) applyForkGroupScheduling(ctx context.Context,
 	if groupID == nil || *groupID <= 0 || len(accounts) == 0 {
 		return accounts
 	}
-	if s.isRunModeSimple() {
+	// Upstream v0.2.28 removed isRunModeSimple; check the run mode directly.
+	if s.cfg != nil && s.cfg.RunMode == config.RunModeSimple {
 		scoped := accounts[:0]
 		for _, account := range accounts {
-			if accountInGroup(&account, *groupID) {
+			if forkAccountInGroup(&account, *groupID) {
 				scoped = append(scoped, account)
 			}
 		}
@@ -143,7 +145,7 @@ func (s *SchedulerSnapshotService) applyForkGroupScheduling(ctx context.Context,
 	return accounts
 }
 
-func accountInGroup(account *Account, groupID int64) bool {
+func forkAccountInGroup(account *Account, groupID int64) bool {
 	for _, ag := range account.AccountGroups {
 		if ag.GroupID == groupID {
 			return true
