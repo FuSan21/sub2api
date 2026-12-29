@@ -16,7 +16,7 @@ built for linux/amd64 and linux/arm64. The app reports its version as `<upstream
 
 ## Automation (`.github/workflows/fork-release.yml`)
 
-Daily at 01:17 Asia/Dhaka, the workflow:
+Daily at 03:00 Asia/Dhaka, the workflow:
 
 1. looks up the latest upstream release tag,
 2. merges it into `fusan` (skipped if already merged),
